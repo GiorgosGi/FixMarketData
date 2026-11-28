@@ -1,62 +1,115 @@
 @implements IAsyncDisposable
 @inject IConfiguration Configuration
 
-<div class="dashboard-shell">
-    <div class="dashboard-header">
-        <div>
-            <h1 class="mb-1">Market Data Dashboard</h1>
-            <p class="dashboard-subtitle mb-0">Live quotes streamed from SignalR feed</p>
+<main class="dashboard-shell">
+    <div class="dashboard-topline">
+        <div class="product-brand">
+            <span class="brand-mark" aria-hidden="true">FM</span>
+            <span class="brand-name">FIX MARKET DATA</span>
+            <span class="brand-divider" aria-hidden="true"></span>
+            <span class="brand-section">MARKET OPERATIONS</span>
         </div>
-        <div class="dashboard-meta">
-            <span class="badge text-bg-light border">@_ticks.Count symbols</span>
-            <small class="text-muted">@GetLastUpdateLabel()</small>
+        <div class="topline-context">
+            <span class="topline-indicator" aria-hidden="true"></span>
+            REAL-TIME DATA
         </div>
     </div>
 
+    <header class="dashboard-header">
+        <div class="dashboard-heading">
+            <span class="dashboard-eyebrow">MARKET OVERVIEW</span>
+            <h1>Live market data</h1>
+            <p class="dashboard-subtitle">Monitor pricing and available liquidity across your tracked symbols.</p>
+        </div>
+        <div class="feed-indicator @( _hubConnection?.State == HubConnectionState.Connected ? "is-live" : "is-pending")" role="status">
+            <span class="feed-indicator-dot" aria-hidden="true"></span>
+            <span>@(_hubConnection?.State == HubConnectionState.Connected ? "Feed connected" : "Connecting to feed")</span>
+        </div>
+    </header>
+
     @if (_connectionError is not null)
     {
-        <div class="alert alert-warning shadow-sm" role="alert">
+        <div class="alert alert-warning dashboard-alert" role="alert">
             @_connectionError
         </div>
     }
 
-    <div class="table-responsive border rounded shadow-sm">
-        <table class="table table-striped table-hover table-sm align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Symbol</th>
-                    <th>Bid</th>
-                    <th>Ask</th>
-                    <th>Bid Size</th>
-                    <th>Ask Size</th>
-                    <th>Timestamp (UTC)</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (_ticks.Count == 0)
-                {
+    <section class="dashboard-summary" aria-label="Market feed summary">
+        <article class="summary-card summary-card-symbols">
+            <span class="summary-label">Tracked symbols</span>
+            <strong class="summary-value">@_ticks.Count</strong>
+            <span class="summary-detail">In the current market view</span>
+        </article>
+        <article class="summary-card summary-card-status">
+            <span class="summary-label">Connection</span>
+            <strong class="summary-value summary-status">@(_hubConnection?.State == HubConnectionState.Connected ? "Connected" : "Pending")</strong>
+            <span class="summary-detail">SignalR market stream</span>
+        </article>
+        <article class="summary-card summary-card-update">
+            <span class="summary-label">Most recent quote</span>
+            <strong class="summary-value summary-update">@GetLastUpdateLabel()</strong>
+            <span class="summary-detail">Exchange time · UTC</span>
+        </article>
+    </section>
+
+    <section class="quotes-panel" aria-labelledby="quotes-heading">
+        <div class="quotes-panel-header">
+            <div class="quotes-title-group">
+                <span class="panel-kicker">PRICING</span>
+                <h2 id="quotes-heading">Market quotes</h2>
+                <p>Best bid and ask prices with reported size.</p>
+            </div>
+            <div class="quotes-panel-meta">
+                <span class="quotes-count"><span class="quotes-count-dot" aria-hidden="true"></span>@_ticks.Count symbols</span>
+                <span class="quotes-sort-label">Sorted by symbol</span>
+            </div>
+        </div>
+        <div class="table-responsive quotes-table-wrap">
+            <table class="table align-middle mb-0 quotes-table">
+                <thead>
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4"><em>Waiting for market data...</em></td>
+                        <th scope="col">Instrument</th>
+                        <th scope="col" class="numeric-heading bid-heading">Bid</th>
+                        <th scope="col" class="numeric-heading ask-heading">Ask</th>
+                        <th scope="col" class="numeric-heading">Bid size</th>
+                        <th scope="col" class="numeric-heading">Ask size</th>
+                        <th scope="col" class="timestamp-heading">Last update <span class="timezone-label">UTC</span></th>
                     </tr>
-                }
-                else
-                {
-                    @foreach (var row in _ticks.Values.OrderBy(t => t.Symbol))
+                </thead>
+                <tbody>
+                    @if (_ticks.Count == 0)
                     {
                         <tr>
-                            <td class="fw-semibold">@row.Symbol</td>
-                            <td class="@GetTrendClass(row.BidTrend)">@row.BidPrice.ToString("0.00000")</td>
-                            <td class="@GetTrendClass(row.AskTrend)">@row.AskPrice.ToString("0.00000")</td>
-                            <td>@row.BidSize.ToString("0.00000")</td>
-                            <td>@row.AskSize.ToString("0.00000")</td>
-                            <td class="text-nowrap">@row.Timestamp.ToString("HH:mm:ss.fff")</td>
+                            <td colspan="6" class="empty-state">
+                                <span class="empty-state-icon" aria-hidden="true">···</span>
+                                <span class="empty-state-title">Waiting for market data</span>
+                                <span class="empty-state-detail">Quotes will appear here as soon as the feed is available.</span>
+                            </td>
                         </tr>
                     }
-                }
-            </tbody>
-        </table>
-    </div>
-</div>
+                    else
+                    {
+                        @foreach (var row in _ticks.Values.OrderBy(t => t.Symbol))
+                        {
+                            <tr>
+                                <th scope="row" class="symbol-cell"><span class="symbol-code">@row.Symbol</span></th>
+                                <td class="numeric-cell price-cell @GetTrendClass(row.BidTrend)">@row.BidPrice.ToString("0.00000")</td>
+                                <td class="numeric-cell price-cell @GetTrendClass(row.AskTrend)">@row.AskPrice.ToString("0.00000")</td>
+                                <td class="numeric-cell size-cell">@row.BidSize.ToString("0.00000")</td>
+                                <td class="numeric-cell size-cell">@row.AskSize.ToString("0.00000")</td>
+                                <td class="timestamp-cell">@row.Timestamp.ToString("HH:mm:ss.fff")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <footer class="quotes-panel-footer">
+            <span>Market data is provided by the configured live feed.</span>
+            <span>All timestamps shown in UTC</span>
+        </footer>
+    </section>
+</main>
 
 @code {
     private readonly Dictionary<string, TickViewModel> _ticks = [];
@@ -198,11 +251,11 @@
     {
         if (_ticks.Count == 0)
         {
-            return "Waiting for first update";
+            return "Waiting for data";
         }
 
         var latestTimestamp = _ticks.Values.Max(t => t.Timestamp);
-        return $"Last update: {latestTimestamp:HH:mm:ss.fff} UTC";
+        return latestTimestamp.ToString("HH:mm:ss.fff");
     }
 
     private static string GetTrendClass(PriceTrend trend) => trend switch

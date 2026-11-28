@@ -1,27 +1,37 @@
 .navbar-toggler {
     appearance: none;
     cursor: pointer;
-    width: 3.5rem;
+    width: 2.75rem;
     height: 2.5rem;
     color: white;
     position: absolute;
     top: 0.5rem;
     right: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255, 255, 255, 0.1);
+    border: 1px solid #43566d;
+    border-radius: 0.45rem;
+    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23e4edf7' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.5rem #1b2b40;
 }
 
 .navbar-toggler:checked {
-    background-color: rgba(255, 255, 255, 0.5);
+    border-color: #6684a5;
+    background-color: #2a405a;
+}
+
+.navbar-toggler:focus-visible {
+    outline: 2px solid #73c9c3;
+    outline-offset: 2px;
 }
 
 .top-row {
     min-height: 3.5rem;
-    background-color: rgba(0,0,0,0.4);
+    background-color: rgb(255 255 255 / 4%);
 }
 
 .navbar-brand {
-    font-size: 1.1rem;
+    color: #e5edf7;
+    font-size: 0.96rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
 }
 
 .bi {
@@ -60,22 +70,25 @@
     }
 
     .nav-item ::deep a {
-        color: #d7d7d7;
-        border-radius: 4px;
+        color: #aab8ca;
+        border-radius: 0.45rem;
         height: 3rem;
         display: flex;
         align-items: center;
         line-height: 3rem;
+        font-size: 0.88rem;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
 
 .nav-item ::deep a.active {
-    background-color: rgba(255,255,255,0.37);
-    color: white;
+    background-color: #1b3046;
+    color: #eaf4ff;
+    box-shadow: inset 2px 0 #55c5bb;
 }
 
 .nav-item ::deep a:hover {
-    background-color: rgba(255,255,255,0.1);
-    color: white;
+    background-color: #17283b;
+    color: #f2f6fb;
 }
 
 .nav-scrollable {
